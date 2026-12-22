@@ -1,0 +1,15 @@
+# Lo que NO se sube al servidor (mismo criterio que scripts/zip.sh; lo usan wp dist-archive y herramientas de deploy)
+/node_modules
+/src
+/scripts
+/.git
+/.gitignore
+/.distignore
+/package.json
+/package-lock.json
+/BRIEF.md
+/CLAUDE.md
+/deliv*.png
+/build/*.map
+/*.zip
+.DS_Store

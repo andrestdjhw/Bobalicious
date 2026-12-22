@@ -1,2 +1,612 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+/* Tailwind solo escanea las plantillas y el JS fuente */
+@source not "../build";
+@source not "../dist";
+@source not "../data";
+@source not "../BRIEF.md";
+
+/* Fuentes autoalojadas. TODO: [PENDIENTE: licencias web de RIFFIC y Axiforma] — si llegan, agregarlas antes en las pilas de abajo. */
+@font-face {
+  font-family: "Fredoka";
+  src: url("../assets/fonts/fredoka.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../assets/fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Paleta y tipografía de la propuesta de marca aprobada (BRIEF 8) */
+@theme {
+  --color-boba: #423397;
+  --color-boba-dark: #2a1f66;
+  --color-sakura: #f46aad;
+  --color-sakura-dark: #c94a8a;
+  --color-ube: #b26fbe;
+  --color-lavender: #ae92d0;
+  --color-lavender-light: #efe6fb;
+  --color-foam: #fcf4f1;
+  --color-tapioca: #191817;
+  --color-ink-soft: #4a3f6e;
+  --color-lilac-text: #e4ddff;
+  --font-display: "Riffic", "Fredoka", ui-rounded, sans-serif;
+  --font-sans: "Axiforma", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 2rem;
+  --radius-pill: 9999px;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+/*
+ * Animaciones de entrada y flotado (inc/config.php 'animations').
+ * Solo existen cuando <html> tiene .motion-ok: lo pone un script en <head> si el visitante
+ * NO pidió menos movimiento. Usan `transform` (no translate/rotate) para no chocar con las
+ * clases de Tailwind de rotación y el hover de las tarjetas.
+ */
+@keyframes rv-rise {
+  from { opacity: 0; translate: 0 28px; scale: 0.98; }
+  to { opacity: 1; }
+}
+@keyframes rv-pop {
+  from { opacity: 0; scale: 0.85; }
+  to { opacity: 1; }
+}
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+/* 404: el vaso se cae y las perlas ruedan (una vez) */
+@keyframes spill-tip {
+  from { transform: rotate(-100deg); }
+  60% { transform: rotate(8deg); }
+  to { transform: none; }
+}
+@keyframes spill-roll {
+  from { opacity: 0; transform: translateX(-46px) rotate(-180deg); }
+  to { opacity: 1; transform: none; }
+}
+.motion-ok .spill-cup { animation: spill-tip 0.8s cubic-bezier(0.3, 0.7, 0.3, 1.2) 0.2s both; }
+.motion-ok .spill-pearl { animation: spill-roll 0.6s ease-out both; animation-delay: calc(0.7s + var(--pearl) * 0.09s); }
+@keyframes boba-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes boba-wobble {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(-6deg) scale(1.05); }
+}
+
+.motion-ok main > section:not(:first-child) :is(h2.display, .eyebrow, .card, .postal, .faq-item, [data-reveal]):not(.rv-in) {
+  opacity: 0;
+}
+.motion-ok .rv-in {
+  /* backwards: al terminar no retiene translate/scale (las clases de Tailwind y el hover 3D quedan libres) */
+  animation: rv-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--rv-delay, 0ms);
+}
+.motion-ok main li > a > .rounded-full.rv-in,
+.motion-ok .rv-in[data-reveal="pop"] {
+  animation-name: rv-pop;
+}
+/*
+ * Animación de entrada (template-parts/intro.php, src/lib/intro.js). Oculta salvo con <html class="intro-on">.
+ * Estados iniciales aquí; el movimiento lo hace intro.js con Web Animations. Respaldo: se quita sola a los 7 s.
+ */
+.intro { display: none; }
+html.intro-on, html.intro-on body { overflow: hidden; }
+html.intro-on .intro {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(circle at 12% 18%, var(--color-sakura) 0 18px, transparent 19px),
+    radial-gradient(circle at 88% 26%, var(--color-lavender) 0 34px, transparent 35px),
+    radial-gradient(circle at 80% 84%, var(--color-ube) 0 14px, transparent 15px),
+    radial-gradient(circle at 18% 80%, #ffc3de 0 26px, transparent 27px),
+    var(--color-foam);
+  animation: intro-fail 0.4s 7s forwards;
+  cursor: pointer;
+}
+@keyframes intro-fail { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.intro-inner { text-align: center; padding: 0 24px; }
+.intro-bears { position: relative; margin: 0 auto 10px; width: 170px; height: 200px; }
+.intro-bear { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.intro-words { color: var(--color-boba); font-size: clamp(48px, 9vw, 104px); line-height: 1.02; }
+.intro-word { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.intro-word > span { display: block; transform: translateY(110%); }
+.intro-word--pink { color: var(--color-sakura); }
+.intro-bar { margin: 22px auto 0; width: 180px; height: 4px; border-radius: 99px; background: var(--color-lavender-light); overflow: hidden; }
+.intro-bar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--color-sakura); transform: scaleX(0); transform-origin: left; }
+@media (max-width: 767px) {
+  .intro-bears { width: 130px; height: 150px; }
+}
+/* La bienvenida abre justo después; mientras esté abierta el aviso de cookies espera (vuelve al cerrarla) */
+body.welcome-open #bobalicious-cookies { display: none; }
+
+/* Cinta de fotos UGC (template-parts/ugc-band.php): avanza de izquierda a derecha, se pausa con el mouse */
+.ugc-marquee { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.motion-ok .ugc-marquee-track { animation: ugc-right 100s linear infinite; }
+.motion-ok .ugc-marquee:hover .ugc-marquee-track { animation-play-state: paused; }
+html:not(.motion-ok) .ugc-marquee { overflow-x: auto; mask-image: none; }
+html:not(.motion-ok) .ugc-marquee-set + .ugc-marquee-set { display: none; }
+@keyframes ugc-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.motion-ok .boba-float { animation: boba-float 5s ease-in-out infinite; }
+.motion-ok .boba-wobble { animation: boba-wobble 4s ease-in-out infinite; }
+/* Tarjetas 3D: se inclinan hacia el cursor, suben y la sombra crece en sentido contrario; al salir regresan con rebote */
+.tilt {
+  --tilt-c: rgb(66 51 151 / 0.32);
+  --rx: 0deg; --ry: 0deg; --lift: 0px; --sx: 0px; --sy: 0px;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+  transition: transform 0.6s cubic-bezier(0.34, 1.8, 0.5, 1), box-shadow 0.45s ease, border-color 0.3s ease;
+  will-change: transform;
+}
+.tilt-dark { --tilt-c: rgb(15 10 40 / 0.45); }
+.tilt.is-tilting {
+  --lift: -8px;
+  border-color: var(--color-lavender);
+  box-shadow: 0 4px 8px rgb(66 51 151 / 0.08), var(--sx) calc(26px + var(--sy)) 44px -8px var(--tilt-c);
+  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.3s ease;
+}
+/* Sin animaciones (prefers-reduced-motion): solo crece la sombra */
+html:not(.motion-ok) :is(.card, [data-tilt]):is(a, :has(a)):hover { box-shadow: 0 4px 8px rgb(66 51 151 / 0.08), 0 26px 44px -8px rgb(66 51 151 / 0.3); }
+.motion-ok .card-hover img { transition: scale 0.4s ease; }
+.motion-ok .card-hover:hover img { scale: 1.05; }
+
+@media print {
+  .motion-ok main * { opacity: 1 !important; animation: none !important; }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-foam font-sans text-tapioca antialiased;
+  }
+  .font-display { letter-spacing: -0.01em; }
+  :focus-visible { outline: 3px solid var(--color-sakura); outline-offset: 3px; }
+}
+
+@layer components {
+  /* Márgenes laterales: 9 px móvil, 18 px tablet+, 63 px por lado en 1440 (55% menos que el original: 20/40/140) */
+  .wrap { @apply mx-auto w-full max-w-[1440px] px-[6px] md:px-[12px]; } /* dic 2026: ancho máximo 1440 px; relleno lateral -15 % (6 / 12 px) */
+
+  .display { @apply font-display font-bold leading-none; }
+
+  /* Etiqueta en mayúsculas ("ORDER AHEAD", "THE BROADWAY COMBO") */
+  .eyebrow { @apply block text-[13px] font-bold tracking-[0.14em] uppercase; }
+
+  /* Botones "gomita" (BRIEF 8): pastilla, mín. 52 px, sombra sólida de 5 px, se hunden al presionar */
+  .btn {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-pill px-[30px] py-3.5 text-center font-display text-[17px] font-bold tracking-[0.01em] no-underline transition-[transform,box-shadow] duration-100 select-none;
+  }
+  .btn:active { transform: translateY(3px); }
+
+  /*
+   * From Uiverse.io by Madflows - https://uiverse.io/Madflows/stale-baboon-45
+   * MIT License, Copyright (c) Madflows (Folarin Lawal)
+   *
+   * Barrido de color al pasar el mouse: una capa entra de izquierda a derecha (scaleX 0 → 1, 0.475s).
+   * Adaptado a .btn sin cambiar el HTML de los botones: la capa va en ::before con z-index -1 dentro de
+   * un contexto propio (isolation), así queda sobre el fondo del botón y debajo del texto.
+   * Cada variante define su degradado en --btn-sweep con los colores de la marca.
+   */
+  .btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    --btn-sweep: linear-gradient(82.3deg, rgb(130 80 220) 10.8%, rgb(99 88 238) 94.3%);
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--btn-sweep);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.475s;
+  }
+  @media (hover: hover) {
+    .btn:hover::before { transform: scaleX(1); }
+  }
+  .btn:focus-visible::before { transform: scaleX(1); }
+  .btn:disabled::before { display: none; }
+  .btn-boba { @apply bg-boba text-white; box-shadow: 0 5px 0 var(--color-boba-dark); }
+  .btn-boba:active { box-shadow: 0 2px 0 var(--color-boba-dark); }
+  .btn-sakura { @apply bg-sakura text-tapioca; box-shadow: 0 5px 0 var(--color-sakura-dark); --btn-sweep: linear-gradient(82.3deg, #ff9ccb 10.8%, #d9a6f0 94.3%); }
+  .btn-sakura:active { box-shadow: 0 2px 0 var(--color-sakura-dark); }
+  .btn-white { @apply bg-white text-boba; box-shadow: 0 5px 0 var(--color-boba-dark); --btn-sweep: linear-gradient(82.3deg, #f6eefe 10.8%, #e4d6fb 94.3%); }
+  .btn-white:active { box-shadow: 0 2px 0 var(--color-boba-dark); }
+  .btn-line { @apply border-[2.5px] border-boba bg-white text-boba; --btn-sweep: linear-gradient(82.3deg, #f6eefe 10.8%, #e4d6fb 94.3%); }
+
+  .btn-sm { @apply min-h-[44px] px-[22px] py-2.5 text-base; }
+
+  /* Tarjeta estándar: radio 32 px, borde 2 px lavanda claro, sombra en capas. Hover 3D: .tilt (src/lib/cardTilt.js) */
+  .card { @apply rounded-card border-2 border-lavender-light bg-white; }
+  /* Misma sombra para cajas tipo tarjeta que no usan .card (Home doors, Visit, Rewards, etc.) */
+  .card, .card-shadow { box-shadow: 0 2px 4px rgb(66 51 151 / 0.06), 0 12px 28px -6px rgb(66 51 151 / 0.18); }
+
+  /* Foto pendiente (caja de color con rayas) */
+  .photo-slot {
+    @apply relative flex items-center justify-center overflow-hidden p-3.5 text-center text-[13px] font-semibold text-white;
+  }
+  .photo-slot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.12) 0 12px, transparent 12px 24px);
+  }
+  .photo-slot > span { position: relative; z-index: 1; }
+
+  /* Postal / polaroid (borde blanco + sombra morada) */
+  .postal { @apply border-8 border-white shadow-[0_20px_40px_rgba(66,51,151,0.18)]; }
+
+  /* Estampado de apoyo: círculos de la paleta (solo en hero y combo, nunca detrás de texto largo) */
+  .confetti {
+    background-image:
+      radial-gradient(circle at 96% 4%, var(--color-lavender) 0 14px, transparent 15px),
+      radial-gradient(circle at 92% 60%, var(--color-ube) 0 22px, transparent 23px),
+      radial-gradient(circle at 70% 98%, var(--color-sakura) 0 12px, transparent 13px);
+  }
+  @media (min-width: 1024px) {
+    .confetti {
+      background-image:
+        radial-gradient(circle at 2.5% 14%, var(--color-sakura) 0 22px, transparent 23px),
+        radial-gradient(circle at 92% 12%, var(--color-lavender) 0 18px, transparent 19px),
+        radial-gradient(circle at 85% 82%, var(--color-ube) 0 46px, transparent 47px),
+        radial-gradient(circle at 3% 92%, var(--color-boba) 0 26px, transparent 27px),
+        radial-gradient(circle at 48% 6%, var(--color-ube) 0 10px, transparent 11px),
+        radial-gradient(circle at 70% 94%, var(--color-sakura) 0 14px, transparent 15px);
+    }
+  }
+  /*
+   * Estampado de la marca (assets/img/print.png, original en Medios › "Print").
+   * BRIEF 8: solo en el hero y el combo, nunca detrás de texto largo. Por eso va solo del lado de las fotos
+   * y se desvanece hacia el texto. .print-right = fotos a la derecha (hero); .print-left = fotos a la izquierda (combo).
+   * En móvil las fotos van debajo (hero) o arriba (combo) y el estampado las sigue.
+   */
+  .print-bg { position: relative; isolation: isolate; }
+  .print-bg > * { position: relative; z-index: 1; }
+  .print-bg::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    background: url("../assets/img/print-sm.png") center / cover no-repeat;
+  }
+  .print-right::before {
+    inset: auto 0 0 0;
+    height: 360px;
+    mask-image: linear-gradient(to bottom, transparent, #000 55%);
+  }
+  .print-left::before {
+    inset: 0 0 auto 0;
+    height: 460px;
+    mask-image: linear-gradient(to top, transparent, #000 45%);
+  }
+  @media (min-width: 768px) {
+    .print-left::before {
+      inset: 0 50% 0 0;
+      height: auto;
+      background-image: url("../assets/img/print.png");
+      mask-image: linear-gradient(to left, transparent, #000 40%);
+    }
+  }
+  /* Escritorio (dic 2026): el estampado del hero ocupa todo el ancho; un velo color Milk Foam (::after) lo aclara
+     del lado del texto para que se lea bien, y se desvanece antes de las fotos. */
+  @media (min-width: 1024px) {
+    .print-right::before {
+      inset: 0;
+      height: auto;
+      background-image: url("../assets/img/print.png");
+      mask-image: none;
+    }
+    .print-right::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to right,
+        rgb(252 244 241 / 0.97) 0%,
+        rgb(252 244 241 / 0.94) 34%,
+        rgb(252 244 241 / 0.72) 46%,
+        rgb(252 244 241 / 0) 60%
+      );
+    }
+  }
+
+  /* Encabezados centrados en móvil: el texto ocupa todo el ancho, solo quedan círculos en las esquinas */
+  @media (max-width: 1023px) {
+    .confetti.confetti-center {
+      background-image:
+        radial-gradient(circle at 97% 3%, var(--color-lavender) 0 14px, transparent 15px),
+        radial-gradient(circle at 3% 98%, var(--color-sakura) 0 10px, transparent 11px);
+    }
+  }
+  .confetti-soft {
+    background-image:
+      radial-gradient(circle at 4% 12%, rgb(255 255 255 / 0.35) 0 30px, transparent 31px),
+      radial-gradient(circle at 96% 88%, rgb(66 51 151 / 0.25) 0 60px, transparent 61px),
+      radial-gradient(circle at 92% 8%, rgb(255 255 255 / 0.3) 0 14px, transparent 15px),
+      radial-gradient(circle at 8% 92%, rgb(178 111 190 / 0.5) 0 22px, transparent 23px);
+  }
+
+  /* Acordeón de FAQ */
+  .faq-item summary { @apply flex cursor-pointer list-none items-center justify-between gap-4; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item .faq-icon { @apply font-display text-[26px] leading-none text-sakura transition-transform; }
+  .faq-item[open] .faq-icon { transform: rotate(45deg); }
+}
+
+/*
+ * Barra de admin de WordPress (solo con sesión iniciada): es fija de 601px en adelante,
+ * así que el header sticky y el menú móvil empiezan debajo de ella. WP define la altura en
+ * --wp-admin--admin-bar--height (32px escritorio, 46px ≤782px). En ≤600px la barra deja de ser fija
+ * y se va con el scroll, así que ahí el header vuelve a top: 0.
+ */
+.admin-bar .site-header { top: var(--wp-admin--admin-bar--height, 32px); }
+.admin-bar .mobile-menu { top: var(--wp-admin--admin-bar--height, 32px); }
+/* Barra de categorías de /menu/ (sticky bajo el header: 64 px móvil, 72 px md+) */
+.admin-bar [data-menu-chips] { top: calc(64px + var(--wp-admin--admin-bar--height, 32px)); }
+@media (min-width: 768px) {
+  .admin-bar [data-menu-chips] { top: calc(72px + var(--wp-admin--admin-bar--height, 32px)); }
+}
+@media (max-width: 600px) {
+  .admin-bar .site-header { top: 0; }
+  .admin-bar .mobile-menu { top: 0; z-index: 100000; }
+  .admin-bar [data-menu-chips] { top: 64px; }
+}
+/*
+ * Móvil (< 768): la barra superior (dirección + teléfono, 34 px) también es sticky, con el header pegado
+ * debajo (pedido de 828). Su alto real (34 px, más si el texto se parte) lo mide Navbar.js en --top-bar-h; header y barra de categorías de /menu/ se pegan debajo. Solo Facebook en móvil.
+ * Los íconos flotantes (QuickLinks) dependen de que .top-bar salga de pantalla, así que en móvil no aparecen.
+ */
+@media (max-width: 767px) {
+  .top-bar { position: sticky; top: 0; z-index: 31; }
+  .site-header { top: var(--top-bar-h, 34px); }
+  [data-menu-chips] { top: calc(var(--top-bar-h, 34px) + 64px); }
+  .admin-bar .top-bar { top: var(--wp-admin--admin-bar--height, 46px); }
+  .admin-bar .site-header { top: calc(var(--top-bar-h, 34px) + var(--wp-admin--admin-bar--height, 46px)); }
+  .admin-bar [data-menu-chips] { top: calc(var(--top-bar-h, 34px) + 64px + var(--wp-admin--admin-bar--height, 46px)); }
+}
+@media (max-width: 600px) {
+  .admin-bar .top-bar { top: 0; }
+  .admin-bar .site-header { top: var(--top-bar-h, 34px); }
+  .admin-bar [data-menu-chips] { top: calc(var(--top-bar-h, 34px) + 64px); }
+}
+
+/* Carruseles de tarjetas (src/lib/carousel.js): sin barra de scroll; padding para que no se corte la sombra */
+.carousel-track { scrollbar-width: none; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 9999px;
+  background: var(--color-boba); color: #fff;
+  box-shadow: 0 6px 16px rgba(42, 31, 102, 0.22);
+  transition: background-color .2s, opacity .2s, transform .2s;
+}
+.carousel-btn:hover:not(:disabled) { background: var(--color-boba-dark); transform: translateY(-1px); }
+.carousel-btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.carousel-arrows[hidden] { display: none !important; }
+/* Puntos del carrusel en móvil (src/lib/carousel.js); en md+ van las flechas */
+.carousel-dots { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+.carousel-dots[hidden] { display: none; }
+.carousel-dots button { display: grid; place-items: center; width: 24px; height: 24px; }
+.carousel-dots button::before {
+  content: ""; width: 9px; height: 9px; border-radius: 9999px;
+  background: var(--color-lavender); transition: width .25s, background-color .25s;
+}
+.carousel-dots button[aria-current="true"]::before { width: 24px; background: var(--color-boba); }
+@media (min-width: 768px) { .carousel-dots { display: none; } }
+
+/* Con el aviso de cookies abierto, el botón del chat se oculta (se encimaban) */
+/* BRIEF 8: un oso por pantalla. Con el modal de bienvenida abierto (trae su oso) se esconden los de la página */
+body.welcome-open #main img[src*="/img/bear/"] { visibility: hidden; }
+
+body.cookie-open .chat-launcher,
+body.cookie-open .delivery-fab,
+body.cookie-open .quick-links { display: none; }
+
+/* Movimiento: todo se apaga con prefers-reduced-motion (BRIEF 8) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-marquee { animation: none !important; }
+}
+
+/*
+ * Reseñas de Google (Trustindex, template-parts/home/reviews.php) con el estilo del sitio.
+ * Fuera de @layer y con prefijo .reviews-widget para ganarle a la hoja del plugin (sin capa y con !important).
+ * Si se cambia el diseño del widget en Trustindex, revisar estas reglas.
+ */
+.reviews-widget .ti-widget.ti-goog .ti-widget-container,
+.reviews-widget .ti-widget.ti-goog .ti-widget-container * {
+  font-family: var(--font-sans) !important;
+}
+/* Resumen: GOOD + estrellas + "Based on…" + logo de Google, en tarjeta lavanda */
+.reviews-widget .ti-widget.ti-goog .ti-footer .ti-fade-container {
+  border-radius: var(--radius-card);
+  background: var(--color-lavender-light);
+  padding: 28px 18px;
+}
+@media (min-width: 768px) {
+  .reviews-widget .ti-widget.ti-goog .ti-footer .ti-fade-container { margin-right: 10px; }
+}
+/* El carrusel recorta (overflow: hidden): aire arriba y abajo para el hover y la sombra de las tarjetas */
+.reviews-widget .ti-widget.ti-goog .ti-reviews-container-wrapper {
+  padding-top: 10px !important;
+  padding-bottom: 26px !important;
+  margin-bottom: -26px !important;
+}
+.reviews-widget .ti-widget.ti-goog .ti-rating-text strong.ti-rating-large {
+  font-family: var(--font-display) !important;
+  font-size: 30px !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0.02em;
+  color: var(--color-boba) !important;
+}
+.reviews-widget .ti-widget.ti-goog .ti-footer .ti-rating-text,
+.reviews-widget .ti-widget.ti-goog .ti-footer .ti-rating-text span,
+.reviews-widget .ti-widget.ti-goog .ti-footer .ti-rating-text strong:not(.ti-rating-large) {
+  color: var(--color-ink-soft) !important;
+}
+/* Tarjetas de reseña = .card del sitio */
+.reviews-widget .ti-widget.ti-goog .ti-review-item > .ti-inner {
+  border-radius: var(--radius-card) !important;
+  border-color: var(--color-lavender-light) !important;
+  padding: 24px !important;
+  box-shadow: 0 8px 18px rgb(66 51 151 / 0.07);
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+.reviews-widget .ti-widget.ti-goog .ti-review-item:hover > .ti-inner {
+  border-color: var(--color-lavender) !important;
+  transform: translateY(-4px);
+}
+.reviews-widget .ti-widget.ti-goog .ti-widget-container .ti-name {
+  font-family: var(--font-display) !important;
+  font-size: 17px !important;
+  color: var(--color-boba) !important;
+}
+.reviews-widget .ti-widget.ti-goog .ti-widget-container .ti-date {
+  color: var(--color-ink-soft) !important;
+  opacity: 0.75;
+}
+.reviews-widget .ti-widget.ti-goog .ti-profile-img img {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-lavender-light);
+}
+.reviews-widget .ti-widget.ti-goog .ti-review-content {
+  color: var(--color-tapioca) !important;
+}
+.reviews-widget .ti-widget.ti-goog .ti-read-more span {
+  color: var(--color-boba) !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+.reviews-widget .ti-widget.ti-goog .ti-read-more span:hover { color: var(--color-sakura-dark) !important; }
+/* Flechas del carrusel: círculo boba con flecha blanca (la flecha del plugin es un ::before con bordes) */
+.reviews-widget .ti-widget.ti-goog .ti-controls .ti-next,
+.reviews-widget .ti-widget.ti-goog .ti-controls .ti-prev {
+  width: 40px !important;
+  height: 40px !important;
+  margin-top: -20px !important;
+  border-radius: 9999px !important;
+  background-color: var(--color-boba) !important;
+  box-shadow: 0 6px 16px rgb(66 51 151 / 0.25) !important;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+.reviews-widget .ti-widget.ti-goog .ti-controls .ti-next:hover,
+.reviews-widget .ti-widget.ti-goog .ti-controls .ti-prev:hover {
+  background-color: var(--color-boba-dark) !important;
+  transform: scale(1.08);
+}
+.reviews-widget .ti-widget.ti-goog .ti-controls .ti-next::before,
+.reviews-widget .ti-widget.ti-goog .ti-controls .ti-prev::before {
+  border-color: #fff !important;
+}
+.reviews-widget .ti-widget.ti-goog .ti-controls .ti-next:focus-visible,
+.reviews-widget .ti-widget.ti-goog .ti-controls .ti-prev:focus-visible {
+  outline: 3px solid var(--color-sakura);
+  outline-offset: 2px;
+}
+/* Indicador de avance (móvil) */
+.reviews-widget .ti-widget.ti-goog .ti-controls-line {
+  height: 6px !important;
+  border-radius: 9999px !important;
+  background: var(--color-lavender-light) !important;
+}
+.reviews-widget .ti-widget.ti-goog .ti-controls-line .dot {
+  border-radius: 9999px !important;
+  background: var(--color-sakura) !important;
+}
+
+/*
+ * Hero del Home + cinta (template-parts/home/hero.php): en escritorio ocupan exactamente la primera pantalla.
+ * 138 px = barra superior (46) + menú (92). El collage (600 px de alto de diseño) se escala con src/lib/heroFit.js
+ * cuando la pantalla es baja. En móvil y tablet el hero va apilado y sigue su alto natural.
+ */
+@media (min-width: 1024px) {
+  .hero-screen {
+    display: flex;
+    flex-direction: column;
+    /* ÷ --site-zoom: con el zoom de pantallas grandes (functions.php) 100svh también se escala */
+    min-height: calc(100svh / var(--site-zoom, 1) - 138px - var(--wp-admin--admin-bar--height, 0px));
+  }
+  .hero-screen > .hero-main { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .hero-screen > .hero-main > .wrap { flex: 1 1 auto; grid-template-rows: minmax(0, 1fr); }
+  .hero-screen .hero-art { height: 100%; max-height: 600px; min-height: 0; }
+  .hero-screen .hero-art-inner {
+    inset: auto 0 auto 0;
+    top: 50%;
+    height: 600px;
+    transform: translateY(-50%) scale(var(--hero-art-scale, 1));
+    transform-origin: center;
+  }
+}
+/* Pantallas de escritorio bajas (laptops de 720–820 px): texto más compacto para que la cinta quepa */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .hero-screen .hero-title { font-size: 84px; }
+  .hero-screen .hero-intro { margin-top: 16px; margin-bottom: 22px; font-size: 18px; }
+  .hero-screen h1 { margin-top: 16px; }
+}
+@media (min-width: 1024px) and (max-height: 740px) {
+  .hero-screen .hero-title { font-size: 74px; }
+  .hero-screen > .hero-main > .wrap { padding-top: 10px; padding-bottom: 10px; }
+}
+/* Móvil: sin collage ni CTAs (los da la barra fija de abajo), el hero mide lo que su texto + aire;
+   ya no se estira a toda la pantalla (dejaba un hueco grande arriba y abajo). */
+@media (max-width: 767px) {
+  .hero-screen > .hero-main > .wrap { padding-top: 28px; padding-bottom: 44px; }
+}
+/*
+ * Hero en tablet y móvil (dic 2026, igual que escritorio): estampado a todo el fondo + velo Milk Foam donde va el texto.
+ * Tablet (768–1023): texto arriba, collage abajo → velo arriba que se desvanece antes de las fotos.
+ * Móvil (< 768): sin collage, el texto ocupa la pantalla → velo parejo y el estampado asoma en orillas y abajo.
+ * (BRIEF 8 pedía estampado solo del lado de las fotos; se cambió a pedido de 828.)
+ */
+@media (max-width: 1023px) {
+  .hero-main.print-right::before {
+    inset: 0;
+    height: auto;
+    mask-image: none;
+    background-position: center top;
+  }
+  .hero-main.print-right::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgb(252 244 241 / 0.95) 0%,
+      rgb(252 244 241 / 0.93) 44%,
+      rgb(252 244 241 / 0.6) 54%,
+      rgb(252 244 241 / 0) 66%
+    );
+  }
+}
+@media (max-width: 767px) {
+  .hero-main.print-right::before { background-size: 760px auto; background-position: 62% 100%; background-repeat: no-repeat; }
+  .hero-main.print-right::after {
+    background:
+      radial-gradient(ellipse 85% 70% at 40% 48%, rgb(252 244 241 / 0.96) 0%, rgb(252 244 241 / 0.92) 55%, rgb(252 244 241 / 0.55) 85%, rgb(252 244 241 / 0.35) 100%);
+  }
+}
