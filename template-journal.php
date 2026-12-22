@@ -43,7 +43,18 @@ $journal = new WP_Query(array(
       </ul>
     <?php else : ?>
       <!-- TODO: no hay artículos publicados -->
-      <?php bobalicious_placeholder('No hay artículos publicados. Los 4 del brief están en Entradas › Borradores.', 'py-10'); ?>
+      <?php
+      // Aviso para administradores: dice dónde están los artículos (borradores / papelera) en vez de suponerlo.
+      $counts = wp_count_posts('post');
+      $where  = array();
+      if (!empty($counts->draft)) {
+        $where[] = sprintf('%d en Entradas › Borradores', $counts->draft);
+      }
+      if (!empty($counts->trash)) {
+        $where[] = sprintf('%d en Entradas › Papelera', $counts->trash);
+      }
+      bobalicious_placeholder('No hay artículos publicados' . ($where ? ' (' . implode(', ', $where) . ')' : '') . '. Mientras la página Journal sea borrador, su link no sale en el menú ni en el footer.', 'py-10');
+      ?>
     <?php endif; ?>
   </div>
 </section>

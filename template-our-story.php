@@ -6,7 +6,8 @@
  * TODO: [PENDIENTE: historia real, 150–250 palabras] El texto actual es PROVISIONAL (solo hechos confirmados + concepto de marca).
  *       Preguntas para el cliente: quiénes son, de dónde vienen, por qué boba, cuándo abrieron en Broadway,
  *       qué bebida crearon primero, qué les gusta que la gente pida.
- * TODO: [PENDIENTE: foto de los dueños en el mostrador, 1600×2000] Sin foto real, la página no se publica.
+ * TODO: [PENDIENTE: foto de los dueños en el mostrador, 1600×2000] Publicada el 22 dic 2026 a pedido de 828 con la foto del interior
+ *       y la historia provisional; al llegar la foto, ponerla como imagen destacada.
  */
 get_header();
 ?>
@@ -32,7 +33,8 @@ get_header();
       <?php if (has_post_thumbnail()) : ?>
         <?php the_post_thumbnail('large', array('class' => 'postal aspect-[4/5] w-full rotate-2 rounded-[40px] object-cover')); ?>
       <?php else : ?>
-        <?php bobalicious_photo_slot('Foto: los dueños en el mostrador, sonriendo (1600×2000) — usar como imagen destacada', 'postal aspect-[4/5] w-full rotate-2 rounded-[40px]', 'from-[#b9a3dc] to-[#e7a6cb]'); ?>
+        <?php // Mientras llega la foto de los dueños (imagen destacada), va la foto real del interior (inc/photos.php). Nunca stock aquí. ?>
+        <?php bobalicious_photo_slot('Foto: los dueños en el mostrador, sonriendo (1600×2000) — usar como imagen destacada', 'postal aspect-[4/5] w-full rotate-2 rounded-[40px]', 'from-[#b9a3dc] to-[#e7a6cb]', 'interior'); ?>
       <?php endif; ?>
     </figure>
   </div>

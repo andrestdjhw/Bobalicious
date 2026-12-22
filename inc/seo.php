@@ -40,7 +40,7 @@ function bobalicious_seo_map() {
       'description' => 'Plan your stop at Bobalicious, 221 Broadway in downtown Wisconsin Dells. Hours, directions, parking tips and the best time to skip the line.',
     ),
     'rewards' => array(
-      'title'       => 'Rewards & Gift Cards | Bobalicious Wisconsin Dells',
+      'title'       => 'Boba Perks: Rewards & Gift Cards | Bobalicious',
       'description' => 'Join Bobalicious Rewards to earn toward free drinks, and send a gift card that works in the shop and online.',
     ),
     // TODO: el brief no define meta de /faq/; este es provisional (solo hechos confirmados). Que 828 lo apruebe.

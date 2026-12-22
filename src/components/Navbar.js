@@ -10,7 +10,7 @@ const currentPath = window.location.pathname
 
 function isActive(url) {
   const { pathname, hash } = new URL(url, window.location.origin)
-  // "Gift Cards" (/rewards/#gift-cards) no se marca junto con "Rewards"
+  // "Gift Cards" (/rewards/#gift-cards) no se marca junto con "Boba Perks" (/rewards/)
   return !hash && pathname !== "/" && currentPath.startsWith(pathname)
 }
 

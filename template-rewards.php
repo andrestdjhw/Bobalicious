@@ -1,6 +1,7 @@
 <?php
 /**
  * Template Name: Rewards & Gift Cards
+ * Título "Boba Perks" (pedido de 828, dic 2026; BRIEF decía "Rewards & Gift Cards"). URL sigue en /rewards/.
  * Página /rewards/ (BRIEF 4.9). Lealtad y tarjetas de regalo viven en Toast; aquí solo se explican y se enlazan.
  * Los botones salen solo con el link real de Toast (sin respaldo: el respaldo de otras páginas es esta misma).
  */
@@ -12,7 +13,7 @@ $gift_cards = bobalicious_toast_url('gift_cards', 'rewards_page');
 
 <section class="confetti bg-foam pt-10 pb-24 md:pt-16 md:pb-20">
   <div class="wrap grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
-    <h1 class="display text-[48px] text-boba md:text-[80px]">Rewards &amp; Gift Cards</h1>
+    <h1 class="display text-[48px] text-boba md:text-[80px]">Boba Perks</h1>
     <div class="relative mx-auto w-[88%] max-w-[440px]" aria-hidden="true">
     <div data-tilt class="tilt-dark relative flex h-[180px] rotate-[-5deg] items-end overflow-hidden rounded-[28px] bg-boba p-[26px] shadow-[0_24px_40px_rgba(25,24,23,0.25)] md:h-[260px]">
       <div class="absolute -top-[30px] -right-[30px] size-[180px] rounded-full bg-sakura"></div>

@@ -278,7 +278,8 @@ function bobalicious_js_data() {
       'loyalty'      => bobalicious_rewards_url('order_modal'),
     ),
     // Navbar. Un item con 'children' es dropdown (escritorio: hover/clic; móvil: subitems con sangría).
-    'nav' => array(
+    // Navbar y footer pasan por bobalicious_published_links(): un link a una página en borrador no se muestra (evita 404).
+    'nav' => bobalicious_published_links(array(
       array('label' => 'Menu', 'url' => home_url('/menu/'), 'children' => array(
         // Páginas de producto
         array('label' => 'Boba Tea', 'url' => home_url('/boba-tea/')),
@@ -289,29 +290,30 @@ function bobalicious_js_data() {
       )),
       // Mochi Donuts salió del primer nivel (pedido de 828, dic 2026; BRIEF 4.0 lo ponía aquí): vive en el dropdown de Menu.
       array('label' => 'Visit', 'url' => home_url('/visit/')),
-      array('label' => 'Rewards', 'url' => home_url('/rewards/')),
-      array('label' => 'Gift Cards', 'url' => home_url('/rewards/#gift-cards')),
+      // La página /rewards/ se llama "Boba Perks" (pedido de 828, dic 2026): navbar, footer, H1 y título. El programa sigue siendo "Bobalicious Rewards".
+      array('label' => 'Boba Perks', 'url' => home_url('/rewards/')),
+      // Gift Cards salió del navbar y Contact pasó al primer nivel (pedido de 828, dic 2026). Gift Cards sigue en el footer y en Boba Perks.
       array('label' => 'More', 'url' => '', 'children' => array(
         // Páginas de la empresa
         array('label' => 'Our Story', 'url' => home_url('/our-story/')),
         array('label' => 'FAQ', 'url' => home_url('/faq/')),
         array('label' => 'Journal', 'url' => home_url('/journal/')),
-        array('label' => 'Contact', 'url' => home_url('/contact/')),
       )),
-    ),
-    'footerLinks' => array(
+      array('label' => 'Contact', 'url' => home_url('/contact/')), // al final, después de More (pedido de 828)
+    )),
+    'footerLinks' => bobalicious_published_links(array(
       array('label' => 'Menu', 'url' => home_url('/menu/')),
       array('label' => 'Boba Tea', 'url' => home_url('/boba-tea/')),
       array('label' => 'Mochi Donuts', 'url' => home_url('/mochi-donuts/')),
       array('label' => 'Flavors of the Month', 'url' => home_url('/flavors-of-the-month/')),
       array('label' => 'Plan Your Visit', 'url' => home_url('/visit/')),
-      array('label' => 'Rewards', 'url' => home_url('/rewards/')),
+      array('label' => 'Boba Perks', 'url' => home_url('/rewards/')),
       array('label' => 'Gift Cards', 'url' => home_url('/rewards/#gift-cards')),
       array('label' => 'Our Story', 'url' => home_url('/our-story/')),
       array('label' => 'FAQ', 'url' => home_url('/faq/')),
       array('label' => 'Journal', 'url' => home_url('/journal/')),
       array('label' => 'Contact', 'url' => home_url('/contact/')),
-    ),
+    )),
     // Solo páginas publicadas: mientras Privacy/Terms sean borrador no se enlazan (evita links a 404).
     'legalLinks' => bobalicious_legal_links(),
   );
@@ -377,6 +379,37 @@ function bobalicious_chatbot_data() {
     'donutPrices' => $donut_line,
     'icon'        => get_theme_file_uri('/assets/img/icon.png'),
   );
+}
+
+/* ---------- Links de navegación: solo a páginas publicadas ---------- */
+
+/**
+ * Quita de una lista de links (navbar, footer) los que apuntan a una página de WordPress que no está publicada
+ * (borrador, privada, papelera): así Journal u Our Story aparecen solos cuando se publican, y nadie llega a un 404.
+ * Revisa también los 'children' de los dropdowns; un dropdown sin url y sin hijos se quita.
+ */
+function bobalicious_published_links($links) {
+  $out = array();
+  foreach ($links as $link) {
+    if (!empty($link['children'])) {
+      $link['children'] = bobalicious_published_links($link['children']);
+      if (!$link['children'] && empty($link['url'])) {
+        continue;
+      }
+    }
+    if (!empty($link['url'])) {
+      $home = untrailingslashit(home_url());
+      $path = trim((string) parse_url($link['url'], PHP_URL_PATH), '/');
+      if (0 === strpos($link['url'], $home) && '' !== $path) {
+        $page = get_page_by_path($path);
+        if ($page && 'publish' !== $page->post_status) {
+          continue;
+        }
+      }
+    }
+    $out[] = $link;
+  }
+  return $out;
 }
 
 /* ---------- Páginas legales (BRIEF 5.8 y 5.9) ---------- */
