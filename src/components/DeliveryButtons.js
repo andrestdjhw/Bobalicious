@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { DELIVERY_PLATFORMS as PLATFORMS, deliveryLinks } from "../lib/delivery"
+import useFooterInView from "../lib/useFooterInView"
 
 // Botones flotantes de delivery (Uber Eats, DoorDash). Links en 'delivery_links' de inc/config.php.
 // Dos botones redondos abajo a la izquierda (el chat va a la derecha). Aparecen al pasar el hero:
@@ -21,8 +22,8 @@ function useAfterHero() {
   return past
 }
 
-// Móvil (< 768): se esconden mientras un carrusel de tarjetas (.carousel-track) pasa por la zona de los botones
-// (abajo a la izquierda, arriba de la barra fija), para no tapar precios ni "Order".
+// Móvil (< 768): se esconden mientras un carrusel de tarjetas (.carousel-track) o los links legales del footer
+// (.footer-legal) pasan por la zona de los botones (abajo a la izquierda, arriba de la barra fija), para no taparlos.
 function useOverCards() {
   const [over, setOver] = useState(false)
   useEffect(() => {
@@ -31,7 +32,7 @@ function useOverCards() {
     const check = () => {
       raf = 0
       if (!mq.matches) return setOver(false)
-      const tracks = document.querySelectorAll(".carousel-track")
+      const tracks = document.querySelectorAll(".carousel-track, .footer-legal")
       const zoneBottom = window.innerHeight - 84 // bottom-[84px]
       const zoneTop = zoneBottom - 100 // 2 botones de 44 px + separación
       setOver([...tracks].some((t) => {
@@ -58,7 +59,8 @@ export default function DeliveryButtons() {
   const links = deliveryLinks(site.delivery)
   const afterHero = useAfterHero()
   const overCards = useOverCards()
-  const visible = afterHero && !overCards
+  const atFooter = useFooterInView() // todas las pantallas: no tapan el footer
+  const visible = afterHero && !overCards && !atFooter
   if (!links.length) return null
 
   return (

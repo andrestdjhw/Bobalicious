@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react"
 import site from "../lib/data"
 import { FacebookIcon, PhoneIcon, PinIcon } from "./Icons"
+import useFooterInView from "../lib/useFooterInView"
 
 // Íconos flotantes (ubicación, teléfono, Facebook) arriba del botón del chat.
-// Aparecen cuando la barra superior (.top-bar) sale de pantalla al bajar; sin chat, toman su lugar.
+// Aparecen cuando la barra superior (.top-bar) sale de pantalla al bajar y se esconden al llegar al footer; sin chat, toman su lugar.
 function useTopBarGone() {
   const [gone, setGone] = useState(false)
   useEffect(() => {
@@ -17,7 +18,9 @@ function useTopBarGone() {
 }
 
 export default function QuickLinks() {
-  const visible = useTopBarGone()
+  const topBarGone = useTopBarGone()
+  const atFooter = useFooterInView() // se esconden al llegar al footer (no lo tapan)
+  const visible = topBarGone && !atFooter
   const withChat = !!site.chatbot
   const fb = site.social && site.social.facebook
   const items = [

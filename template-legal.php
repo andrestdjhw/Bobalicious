@@ -1,10 +1,13 @@
 <?php
 /**
  * Template Name: Legal
- * Privacy Policy (/privacy-policy/) y Terms (/terms/). BRIEF 5.8 y 5.9.
+ * Privacy Policy (/privacy-policy/) y Terms and Conditions (/terms/). BRIEF 5.8 y 5.9.
+ * Cubren: EmailJS (formulario y "Something else" del chat), reCAPTCHA, cookies/GTM (GA4, Meta Pixel con consentimiento),
+ * Toast (pedidos, pagos, gift cards, rewards), Uber Eats/DoorDash, Google Maps, reseñas (Trustindex). Si se agrega
+ * otro servicio que reciba datos, agregarlo al texto de la página.
  * El texto vive en el editor de WordPress (lo puede ajustar quien revise lo legal);
  * "Last updated" sale de la fecha de última modificación de la página.
- * TODO: [CONFIRMAR] Borradores. Que los revise quien lleve lo legal en 828 antes de publicarlos.
+ * TODO: [CONFIRMAR] Publicadas el 22 dic 2026 a pedido de 828; falta la revisión de quien lleve lo legal y el correo del negocio.
  */
 get_header();
 ?>

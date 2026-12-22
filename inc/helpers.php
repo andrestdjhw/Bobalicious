@@ -383,7 +383,7 @@ function bobalicious_chatbot_data() {
 
 function bobalicious_legal_links() {
   $links = array();
-  foreach (array('privacy-policy' => 'Privacy', 'terms' => 'Terms') as $slug => $label) {
+  foreach (array('privacy-policy' => 'Privacy Policy', 'terms' => 'Terms and Conditions') as $slug => $label) {
     $page = get_page_by_path($slug);
     if ($page && 'publish' === $page->post_status) {
       $links[] = array('label' => $label, 'url' => get_permalink($page));

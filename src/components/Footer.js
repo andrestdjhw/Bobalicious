@@ -53,20 +53,24 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-[#3a3536] pt-5 text-[13px] md:flex-row md:justify-between">
-          <p className="flex flex-wrap gap-x-2">
+        {/* md+: con chat, la fila deja libre la esquina del botón del chat (no tapa "Crafted by 828") */}
+        <div className={`mt-12 flex flex-col gap-2 border-t border-[#3a3536] pt-5 text-[13px] md:flex-row md:justify-between ${site.chatbot ? "md:pr-[104px]" : ""}`}>
+          {/* Móvil: © en su línea y los legales abajo sin "·" (no quedan al inicio de línea); md+: todo en una fila con "·" */}
+          <p className="footer-legal flex flex-col gap-y-2 md:flex-row md:flex-wrap md:gap-x-2">
             <span>© {site.year} Bobalicious · {site.legalName}</span>
-            {site.legalLinks.map(link => (
-              <span key={link.url}>· <a href={link.url} className="hover:text-sakura">{link.label}</a></span>
-            ))}
-            {site.cookies?.banner && (
-              <span>
-                ·{" "}
-                <button type="button" onClick={openCookieSettings} className="hover:text-sakura">
-                  Cookie Settings
-                </button>
-              </span>
-            )}
+            <span className="flex flex-wrap gap-x-4 gap-y-1 md:gap-x-2">
+              {site.legalLinks.map(link => (
+                <span key={link.url}><span className="hidden md:inline" aria-hidden="true">· </span><a href={link.url} className="hover:text-sakura">{link.label}</a></span>
+              ))}
+              {site.cookies?.banner && (
+                <span>
+                  <span className="hidden md:inline" aria-hidden="true">· </span>
+                  <button type="button" onClick={openCookieSettings} className="hover:text-sakura">
+                    Cookie Settings
+                  </button>
+                </span>
+              )}
+            </span>
           </p>
           <p>
             {site.agencyUrl ? (
